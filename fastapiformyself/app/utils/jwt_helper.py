@@ -9,7 +9,7 @@ from app.config import settings
 ACCESS_TOKEN_EXPIRE_MINUTES = 15
 #生成access_token
 def create_access_token(account_id:int,username:str)->str:
-    now = datetime.now()
+    now = datetime.utcnow()
     payload = {
         "account_id": account_id,
         "username": username,
@@ -23,9 +23,17 @@ def create_access_token(account_id:int,username:str)->str:
 def create_refresh_token()->str:
     return secrets.token_hex(32)
 
-#解码
+#解码加验码
 def decode_access_token(token:str)->dict:
     payload = jwt.decode(token, settings.jwt_secret, algorithms=["HS256"])
+    return {
+        "account_id": payload["account_id"],
+        "username": payload["username"],
+    }
+
+def decode_access_skip_expire(token:str)->dict:
+    payload = jwt.decode(token, settings.jwt_secret, algorithms=["HS256"],
+                         options={"verify_exp": False})
     return {
         "account_id": payload["account_id"],
         "username": payload["username"],

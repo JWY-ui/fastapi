@@ -6,7 +6,7 @@ from app.config import settings
 database_url=(
     f"mysql+asyncmy://{settings.mysql_user}:{settings.mysql_password}"
     f"@{settings.mysql_host}:{settings.mysql_port}/{settings.mysql_db}"
-    f"?charset=utf8"
+    f"?charset=utf8mb4"
 )
 
 engine = create_async_engine(database_url,echo=True,pool_size= 10,max_overflow=10)#创建异步引擎
@@ -25,7 +25,7 @@ async def get_db():
         try:
             yield conn
             await conn.commit()
-        except:
+        except Exception:
             await conn.rollback()
             raise
 

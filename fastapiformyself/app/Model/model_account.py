@@ -33,7 +33,7 @@ class Account(BaseModel):
         default=""
     )
 
-    avatar:Mapped[str|None]=mapped_column(
+    avatar_url:Mapped[str|None]=mapped_column(
         String(255),
         nullable=True
     )

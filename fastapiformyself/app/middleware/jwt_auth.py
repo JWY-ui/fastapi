@@ -32,7 +32,7 @@ async def get_optional_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="登录状态已过期"
         )
-    return {"account_id":account_id,"username":account.username}#返回id和名字
+    return {"account_id":account_id,"username":account["username"]}#返回id和名字
 
 #强鉴权
 async def get_current_user(
@@ -61,4 +61,4 @@ async def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="登录状态已过期"
         )
-    return {"account_id": account_id, "username": account.username}  # 返回id和名字
+    return {"account_id": account_id, "username": account["username"]}  # 返回id和名字

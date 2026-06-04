@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from app.dependncies import get_account_service
-from app.schema.schema_account import AccountRegisterOrLoginQ
+from app.schema.schema_account import AccountRegisterOrLoginQ, AccountLoginQ, AccountLoginP
 from app.services.services_account import AccountService
 
 public_router=APIRouter()
@@ -12,14 +12,20 @@ async def register_account(
 ):
     try:
         await service.create_account(req.username, req.password)
-    except Exception as err:
-        raise HTTPException(status_code=400, detail=str(err))
+    except ValueError as err:
+        raise HTTPException(status_code=409, detail=str(err))
     return {"message": "Account created successfully"}
 
-@public_router.post("/login")
+@public_router.post("/login", response_model=AccountLoginP)
 async def login_account(
-        req :AccountRegisterOrLoginQ,
+        req: AccountLoginQ,
         service: AccountService = Depends(get_account_service),
 ):
     try:
-        await service
+        token, refresh_token, user = await service.login_account(req.username, req.password)
+    except ValueError as err:
+        raise HTTPException(status_code=500, detail=str(err))
+    return AccountLoginP(
+        token=token, refresh_token=refresh_token,
+        account_id=user["id"], username=user["username"],
+    )
